@@ -480,112 +480,134 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   // ===== PDF builder =====
-  function kvRow(label, value) {
-    return '<tr>'+
-      '<td style="border:1px solid #e5e7eb; padding:6px; width:35%; font-weight:600">'+label+'</td>'+
-      '<td style="border:1px solid #e5e7eb; padding:6px">'+(value||'')+'</td>'+
-    '</tr>';
-  }
-  async function generatePdf() {
-    const fd = new FormData(document.getElementById('clientForm'));
-    const get = (name) => (fd.get(name) || '').toString();
+ function kvRow(label, value) {
+  return '<tr>'+
+    '<td style="border:1px solid #e5e7eb; padding:6px; width:35%; font-weight:600">'+label+'</td>'+
+    '<td style="border:1px solid #e5e7eb; padding:6px">'+(value||'')+'</td>'+
+  '</tr>';
+}
 
-    const infoTbody = document.getElementById('printClientInfo');
-    infoTbody.innerHTML = [
-      kvRow('Client Name', get('clientName')),
-      kvRow('Date / Time', get('date')+' '+get('time')),
-      kvRow('Language', get('language')),
-      kvRow('Lines', get('line1')+' • '+get('line2')+' • '+get('line3')),
-      kvRow('Charging (%)', get('charging')),
-      kvRow('Plugin', get('plugin')),
-      kvRow('Current Location', get('currentLocation')),
-      kvRow('Third Party', get('thirdParty')),
-      kvRow('DOB / Age', get('dob')+' / '+get('age')),
-      kvRow('Aadhaar', get('aadhaar')),
-      kvRow('Gender', get('gender')),
-      kvRow('Marriage / Kids', get('marriage')+' / '+get('kids')),
-      kvRow('DOM', get('dom')),
-      kvRow('Phones', get('phone1')+(get('phone2')?(' • '+get('phone2')):'')),
-      kvRow('Emergency No', get('emergencyNo')),
-      kvRow('Email', get('email')),
-      kvRow('Education', get('education')),
-      kvRow('Work / Position', get('workYN')+' / '+get('position')),
-      kvRow('Employment / Since', get('employment')+' / '+get('workSince')),
-      kvRow('Company', get('companyName')),
-      kvRow('Address', get('currentAddress')),
-      kvRow('Devices', 'Model: '+get('phoneModel')+' • Other: '+get('otherPhoneYN')+' • Laptop: '+get('laptopYN')),
-      kvRow('Vehicles', '2W: '+get('twoWheelerYN')+' • 4W: '+get('fourWheelerYN')+' • Total: '+get('totalVehicle')),
-      kvRow('Height / Weight / Tone', get('height')+'cm • '+get('weight')+'kg • '+get('colorTone')),
-      kvRow('IDs', 'Passport: '+get('passportYN')+' • VoterID: '+get('voterIdYN')),
-      kvRow('POB / Nationality', get('pob')+' / '+get('nationality')),
-      kvRow('Visa Rejected / Overstay', get('visaRejected')+' / '+get('overstayYN'))
-    ].join('');
+async function generatePdf() {
+  const formEl = document.getElementById('clientForm');
+  const fd = new FormData(formEl);
+  const get = (name) => (fd.get(name) || '').toString();
 
-    const pf = document.querySelector('#printFamily tbody'); pf.innerHTML = '';
-    document.querySelectorAll('#familyTable tbody tr').forEach(tr => {
-      const v = tr.querySelectorAll('input');
-      const row = [
-        v[0]&&v[0].value, v[1]&&v[1].value, v[2]&&v[2].value, v[3]&&v[3].value,
-        v[4]&&v[4].value, v[5]&&v[5].value, v[6]&&v[6].value, v[7]&&v[7].value
-      ].map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x||'')+'</td>').join('');
-      pf.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
-    });
+  // 1) Fill printView content (same as before)
+  const infoTbody = document.getElementById('printClientInfo');
+  infoTbody.innerHTML = [
+    kvRow('Client Name', get('clientName')),
+    kvRow('Date / Time', get('date')+' '+get('time')),
+    kvRow('Language', get('language')),
+    kvRow('Lines', get('line1')+' • '+get('line2')+' • '+get('line3')),
+    kvRow('Charging (%)', get('charging')),
+    kvRow('Plugin', get('plugin')),
+    kvRow('Current Location', get('currentLocation')),
+    kvRow('Third Party', get('thirdParty')),
+    kvRow('DOB / Age', get('dob')+' / '+get('age')),
+    kvRow('Aadhaar', get('aadhaar')),
+    kvRow('Gender', get('gender')),
+    kvRow('Marriage / Kids', get('marriage')+' / '+get('kids')),
+    kvRow('DOM', get('dom')),
+    kvRow('Phones', get('phone1')+(get('phone2')?(' • '+get('phone2')):'')),
+    kvRow('Emergency No', get('emergencyNo')),
+    kvRow('Email', get('email')),
+    kvRow('Education', get('education')),
+    kvRow('Work / Position', get('workYN')+' / '+get('position')),
+    kvRow('Employment / Since', get('employment')+' / '+get('workSince')),
+    kvRow('Company', get('companyName')),
+    kvRow('Address', get('currentAddress')),
+    kvRow('Devices', 'Model: '+get('phoneModel')+' • Other: '+get('otherPhoneYN')+' • Laptop: '+get('laptopYN')),
+    kvRow('Vehicles', '2W: '+get('twoWheelerYN')+' • 4W: '+get('fourWheelerYN')+' • Total: '+get('totalVehicle')),
+    kvRow('Height / Weight / Tone', get('height')+'cm • '+get('weight')+'kg • '+get('colorTone')),
+    kvRow('IDs', 'Passport: '+get('passportYN')+' • VoterID: '+get('voterIdYN')),
+    kvRow('POB / Nationality', get('pob')+' / '+get('nationality')),
+    kvRow('Visa Rejected / Overstay', get('visaRejected')+' / '+get('overstayYN'))
+  ].join('');
 
-    const pc = document.querySelector('#printCalls tbody'); pc.innerHTML = '';
-    document.querySelectorAll('#callTable tbody tr').forEach(tr => {
-      const v = tr.querySelectorAll('input');
-      const row = Array.from(v).slice(0, 11)
-        .map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x.value||'')+'</td>').join('');
-      pc.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
-    });
+  const pf = document.querySelector('#printFamily tbody'); pf.innerHTML = '';
+  document.querySelectorAll('#familyTable tbody tr').forEach(tr => {
+    const v = tr.querySelectorAll('input');
+    const row = [
+      v[0]?.value, v[1]?.value, v[2]?.value, v[3]?.value,
+      v[4]?.value, v[5]?.value, v[6]?.value, v[7]?.value
+    ].map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x||'')+'</td>').join('');
+    pf.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
+  });
 
-    const pb = document.querySelector('#printBanks tbody'); pb.innerHTML = '';
-    document.querySelectorAll('#bankTable tbody tr').forEach(tr => {
-      const v = tr.querySelectorAll('input');
-      const row = Array.from(v).slice(0, 14)
-        .map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x.value||'')+'</td>').join('');
-      pb.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
-    });
+  const pc = document.querySelector('#printCalls tbody'); pc.innerHTML = '';
+  document.querySelectorAll('#callTable tbody tr').forEach(tr => {
+    const v = tr.querySelectorAll('input');
+    const row = Array.from(v).slice(0, 11)
+      .map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x.value||'')+'</td>').join('');
+    pc.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
+  });
 
-    const pa = document.querySelector('#printAssets tbody'); pa.innerHTML = '';
-    const assetKeys = ['rd','mutualFunds','shares','gold','diamond','silver','vehicle','realestate','cash','crypto','ppf','pf','coins','limitedBooks','expWatches'];
-    const label = { rd:'RD', mutualFunds:'Mutual Funds', shares:'Shares', gold:'Gold', diamond:'Diamond',
-      silver:'Silver', vehicle:'Vehicle', realestate:'Real estate', cash:'Cash', crypto:'Crypto',
-      ppf:'PPF', pf:'PF', coins:'Coins', limitedBooks:'Limited Books', expWatches:'Exp. Watches' };
-    assetKeys.forEach(function(k){
-      const chk = document.getElementById('asset_'+k);
-      const amt = document.getElementById('asset_'+k+'_amt');
-      if (chk || amt) {
-        pa.insertAdjacentHTML('beforeend',
-          '<tr>'+
-            '<td style="border:1px solid #e5e7eb; padding:6px; width:40%">'+label[k]+'</td>'+
-            '<td style="border:1px solid #e5e7eb; padding:6px">'+(chk && chk.checked ? 'Yes' : 'No')+'</td>'+
-            '<td style="border:1px solid #e5e7eb; padding:6px">'+((amt && amt.value) ? amt.value : '')+'</td>'+
-          '</tr>');
-      }
-    });
-    document.getElementById('printAssetNotes').textContent = (fd.get('assetNotes')||'');
+  const pb = document.querySelector('#printBanks tbody'); pb.innerHTML = '';
+  document.querySelectorAll('#bankTable tbody tr').forEach(tr => {
+    const v = tr.querySelectorAll('input');
+    const row = Array.from(v).slice(0, 14)
+      .map(x => '<td style="border:1px solid #e5e7eb; padding:6px">'+(x.value||'')+'</td>').join('');
+    pb.insertAdjacentHTML('beforeend', '<tr>'+row+'</tr>');
+  });
 
-    // Copy logo if present
-    const logo = document.querySelector('img.logo');
-    const printLogo = document.getElementById('printLogo');
-    if (logo && printLogo) printLogo.src = logo.src;
+  const pa = document.querySelector('#printAssets tbody'); pa.innerHTML = '';
+  const assetKeys = ['rd','mutualFunds','shares','gold','diamond','silver','vehicle','realestate','cash','crypto','ppf','pf','coins','limitedBooks','expWatches'];
+  const label = { rd:'RD', mutualFunds:'Mutual Funds', shares:'Shares', gold:'Gold', diamond:'Diamond',
+    silver:'Silver', vehicle:'Vehicle', realestate:'Real estate', cash:'Cash', crypto:'Crypto',
+    ppf:'PPF', pf:'PF', coins:'Coins', limitedBooks:'Limited Books', expWatches:'Exp. Watches' };
+  assetKeys.forEach(k => {
+    const chk = document.getElementById('asset_'+k);
+    const amt = document.getElementById('asset_'+k+'_amt');
+    if (chk || amt) {
+      pa.insertAdjacentHTML('beforeend',
+        '<tr>'+
+          '<td style="border:1px solid #e5e7eb; padding:6px; width:40%">'+label[k]+'</td>'+
+          '<td style="border:1px solid #e5e7eb; padding:6px">'+(chk && chk.checked ? 'Yes' : 'No')+'</td>'+
+          '<td style="border:1px solid #e5e7eb; padding:6px">'+((amt && amt.value) ? amt.value : '')+'</td>'+
+        '</tr>');
+    }
+  });
+  document.getElementById('printAssetNotes').textContent = (fd.get('assetNotes')||'');
 
-    // Render to PDF
-    const el = document.getElementById('printView');
-    el.style.display = 'block';
-    const opt = {
-      margin: [10,10,10,10],
-      filename: 'Client_'+(fd.get('clientName')||'Form')+'.pdf',
-      image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-    await html2pdf().set(opt).from(el).save();
-    el.style.display = 'none';
-  }
-  document.getElementById('downloadPdf').addEventListener('click', generatePdf);
-});
+  // If there is a logo
+  const logo = document.querySelector('img.logo');
+  if (logo) document.getElementById('printLogo').src = logo.src;
+
+  // 2) CLONE printView into a visible, off-screen container to avoid blank PDF
+  const original = document.getElementById('printView');
+  const clone = original.cloneNode(true);
+  clone.id = 'printViewClone';
+  Object.assign(clone.style, {
+    display: 'block',
+    position: 'fixed',
+    left: '-9999px',
+    top: '0',
+    width: '794px',     // ~A4 width @ 96dpi
+    background: '#ffffff',
+    color: '#000000',
+    zIndex: '99999',
+    padding: '24px'
+  });
+  document.body.appendChild(clone);
+
+  // Allow layout to flush
+  await new Promise(r => setTimeout(r, 50));
+
+  // 3) Render the CLONE
+  const opt = {
+    margin: [10,10,10,10],
+    filename: 'Client_'+(get('clientName')||'Form')+'.pdf',
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: { scale: 2, useCORS: true, allowTaint: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  await html2pdf().set(opt).from(clone).save();
+
+  // 4) Clean up
+  document.body.removeChild(clone);
+}
+
+document.getElementById('downloadPdf').addEventListener('click', generatePdf);
 </script>
 </body>
 </html>
